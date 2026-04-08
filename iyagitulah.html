@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <style>
+        :root {
+            --pink-bg: #c589a9;
+            --pink-primary: #ec4899;
+            --pink-hover: #db2777;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--pink-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .container {
+            background: rgb(194, 107, 107);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 90%;
+            transition: all 0.5s ease;
+        }
+
+        /* Video 1 Style: Envelope & Slider */
+        .hidden { display: none !important; }
+        
+        .btn {
+            background-color: var(--pink-primary);
+            color: rgb(249, 228, 228);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .btn:hover { background-color: var(--pink-hover); }
+
+        /* Memory Game Styles */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .card {
+            height: 80px;
+            background: #fce7f3;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .card.flipped { background: white; border: 2px solid var(--pink-primary); }
+
+        /* Video 2 Style: Final Message */
+        .letter-text {
+            line-height: 1.6;
+            color: #4b5563;
+            animation: fadeIn 2s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="step1" class="container">
+        <div style="font-size: 4rem;">✉️</div>
+        <h2>Ada surat untukmu!</h2>
+        <button class="btn" onclick="nextStep(1)">Buka</button>
+    </div>
+
+    <div id="step2" class="container hidden">
+        <img src="https://files.catbox.moe/8900yx.jpg">
+        <h3>Tahun Lahir Kamu? 🤔</h3>
+        <input type="range" min="1995" max="2015" value="2000" id="yearSlider" style="width: 80%;">
+        <p id="yearVal">2000</p>
+        <button class="btn" onclick="nextStep(2)">Lanjutkan</button>
+    </div>
+
+    <div id="step3" class="container hidden">
+        <h3>Memory Game 🎮</h3>
+        <p>Cocokkan kartu-kartu ini ya! 🥰</p>
+        <div class="memory-grid" id="grid"></div>
+    </div>
+
+    <div id="step4" class="container hidden">
+        <h2 style="color: var(--pink-primary);">Happy Birthday Kaliann!!! 💖</h2>
+        <div class="letter-text">
+            <p>halooo iya kamuu </p>
+            <p>selamat ulang tahun yahhh kalian yang sudah bertumbuh jangan lupa jaga kesehatan semoga panjnag umur lop lop kalian semua</p>
+            <p>kecupan kasih sayang dari aku mwah semoga impian kalian tercapaii </p>
+            <p><b>Wish you all the best! ✨</b></p>
+        </div>
+        <p style="font-size: 0.8rem; margin-top: 20px;">With all my love, <br> from kousei 🌹</p>
+    </div>
+
+    <script>
+        const slider = document.getElementById('yearSlider');
+        const yearVal = document.getElementById('yearVal');
+        
+        slider.oninput = function() { yearVal.innerHTML = this.value; }
+
+        function nextStep(current) {
+            document.getElementById(`step${current}`).classList.add('hidden');
+            document.getElementById(`step${current+1}`).classList.remove('hidden');
+            if(current === 2) setupGame();
+        }
+
+        // Simple Memory Game Logic
+        function setupGame() {
+            const icons = ['❤️', '🌹', '✨', '❤️', '🌹', '✨'];
+            const shuffled = icons.sort(() => 0.5 - Math.random());
+            const grid = document.getElementById('grid');
+            let flipped = [];
+            let matched = 0;
+
+            shuffled.forEach((icon, i) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.icon = icon;
+                card.onclick = function() {
+                    if (this.classList.contains('flipped') || flipped.length === 2) return;
+                    this.innerHTML = icon;
+                    this.classList.add('flipped');
+                    flipped.push(this);
+
+                    if (flipped.length === 2) {
+                        if (flipped[0].dataset.icon === flipped[1].dataset.icon) {
+                            matched++;
+                            flipped = [];
+                            if (matched === 3) setTimeout(() => nextStep(3), 1000);
+                        } else {
+                            setTimeout(() => {
+                                flipped.forEach(c => { c.innerHTML = ''; c.classList.remove('flipped'); });
+                                flipped = [];
+                            }, 700);
+                        }
+                    }
+                };
+                grid.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
